@@ -1,15 +1,17 @@
 interface Publication {
+  slug: string;
   title: string;
   topics: string[];
   type: string;
   date: string;
   author: string;
   abstract: string;
-  file?: string;
+  file: string;
 }
 
 export const publications: Publication[] = [
   {
+    slug: "misinformation-in-africa",
     title: "Countering Misinformation in Africa: Local Approaches to AI-Powered Challenges",
     topics: ["AI & Tech"],
     type: "White Paper",
@@ -20,6 +22,7 @@ export const publications: Publication[] = [
     file: "/publications/Countering%20Misinformation%20in%20Africa%3A%20Local%20Approaches%20to%20AI-Powered%20Challenges.pdf",
   },
   {
+    slug: "usc-policy-lab-2025",
     title: "USC Policy Lab 2025: They Do Things Differently There",
     topics: ["Education"],
     type: "Presentation",
@@ -30,6 +33,7 @@ export const publications: Publication[] = [
     file: "/publications/Workshop%20Plan_%20%E2%80%9CThey%20Do%20Things%20Differently%20There%E2%80%9D.docx",
   },
   {
+    slug: "touching-the-chair",
     title: "USC Policy Lab 2024: Touching the Chair",
     topics: ["Education"],
     type: "Presentation",
@@ -40,6 +44,7 @@ export const publications: Publication[] = [
     file: "/publications/TBPI%20Annenberg%20School%20for%20Communication%20Presentation%20notes%2018052024.docx",
   },
   {
+    slug: "kitemark",
     title: "Kitemark",
     topics: ["Equity & Economics"],
     type: "Report",
@@ -50,6 +55,7 @@ export const publications: Publication[] = [
     file: "/publications/TBPI%20CoCo%20Collective%20Kitemark%20Research%20Report%202024%20(1).pdf",
   },
   {
+    slug: "equitable-policies",
     title: "Shaping Equitable and Just Policies",
     topics: ["Media", "Policy"],
     type: "Report",

@@ -2,75 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type PointerEvent } from "react";
+import { type PointerEvent } from "react";
 import styles from "./HeroSection.module.css";
-
-const navigation = [
-  ["About", "/about"],
-  ["Research", "#research"],
-  ["Policy areas", "/policy-areas"],
-  ["Programmes", "#programmes"],
-  ["Events", "/events"],
-  ["Media", "/media"],
-];
 
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return (
     <svg className={styles.icon} aria-hidden="true" viewBox="0 0 24 24">
       <path d={diagonal ? "M5 19 19 5M6 5h13v13" : "M4 12h16m-7-7 7 7-7 7"} />
     </svg>
-  );
-}
-
-function HomeHeader() {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <header
-      className={open ? styles.open : undefined}
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && open) {
-          setOpen(false);
-          event.currentTarget.querySelector("button")?.focus();
-        }
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}
-    >
-      <Link href="#top" onClick={() => setOpen(false)}>
-        <Image
-          className={styles.logo}
-          src="/images/logo/logo.png"
-          alt="The Black Policy Institute"
-          width={2000}
-          height={700}
-          unoptimized
-          priority
-        />
-      </Link>
-      <button
-        type="button"
-        className={styles.menu}
-        aria-label="Menu"
-        aria-expanded={open}
-        aria-controls="home-navigation"
-        onClick={() => setOpen(!open)}
-      >
-        <i />
-        <i />
-      </button>
-      <nav id="home-navigation" aria-label="Main">
-        {navigation.map(([label, href]) => (
-          <Link key={href} href={href} onClick={() => setOpen(false)}>
-            {label}
-          </Link>
-        ))}
-      </nav>
-      <Link className={styles.btn} href="/work-with-us">
-        Work with us <Arrow diagonal />
-      </Link>
-    </header>
   );
 }
 
@@ -103,8 +42,6 @@ export function HeroSection() {
         currentTarget.style.removeProperty("--y");
       }}
     >
-      <a className={styles.skip} href="#intro">Skip to content</a>
-      <HomeHeader />
       <section id="intro" tabIndex={-1} className={styles.poster}>
         <div className={styles.intro}>
           <h1>

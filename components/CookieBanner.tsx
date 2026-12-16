@@ -2,31 +2,64 @@
 
 import { useState, useEffect } from "react";
 
+import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+
 const STORAGE_KEY = "tbpi_cookie_consent";
+type Choice = "accepted" | "declined";
+
+function storedChoice(): Choice | null {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored === "accepted" || stored === "declined") return stored;
+  } catch {
+    // Private browsing or sandboxed frames may prevent access.
+  }
+  return null;
+}
 
 export function CookieBanner() {
-  const [visible, setVisible] = useState(false);
+  const [consent, setConsent] = useState<Choice | null>();
 
   useEffect(() => {
-    // localStorage is browser-only, so consent can't be read during render
-    // without a hydration mismatch — this one-time mount read is the intended
-    // use of an effect to sync with an external (browser) system.
-    const stored = localStorage.getItem(STORAGE_KEY);
+    // Read browser storage after hydration to keep the initial render stable.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!stored) setVisible(true);
+    setConsent(storedChoice());
   }, []);
 
-  function accept() {
-    localStorage.setItem(STORAGE_KEY, "accepted");
-    setVisible(false);
+  function choose(value: Choice) {
+    setConsent(value);
+    try {
+      localStorage.setItem(STORAGE_KEY, value);
+    } catch {
+      // Honour the choice in memory for this visit.
+    }
   }
 
-  function decline() {
-    localStorage.setItem(STORAGE_KEY, "declined");
-    setVisible(false);
-  }
+  if (consent === "accepted") {
+    return (
+      <>
+        {/* Google tag (gtag.js) */}
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-LHXMQ2RF68"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
 
-  if (!visible) return null;
+            gtag('config', 'G-LHXMQ2RF68');
+          `}
+        </Script>
+        <Analytics />
+        <SpeedInsights />
+      </>
+    );
+  }
+  if (consent !== null) return null;
 
   return (
     <section
@@ -44,13 +77,13 @@ export function CookieBanner() {
       </p>
       <div className="flex shrink-0 gap-3">
         <button
-          onClick={decline}
+          onClick={() => choose("declined")}
           className="flex-1 md:flex-none h-11 rounded-full border border-brand-black px-5 text-sm font-medium hover:bg-brand-surface cursor-pointer"
         >
           Decline
         </button>
         <button
-          onClick={accept}
+          onClick={() => choose("accepted")}
           className="flex-1 md:flex-none h-11 rounded-full bg-brand-orange text-brand-black px-5 text-sm font-semibold hover:bg-brand-black hover:text-white cursor-pointer"
         >
           Accept

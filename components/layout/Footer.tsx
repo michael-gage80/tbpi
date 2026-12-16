@@ -44,7 +44,7 @@ export function Footer() {
     <footer className="bg-[#0A0A0A] text-white border-t border-white/10">
       {/* Newsletter Banner */}
       {showNewsletterBanner && (
-        <div className="border-b border-white/10">
+        <div id="newsletter" className="border-b border-white/10">
           <div className="px-[var(--page-gutter)] py-12">
             <div className="flex flex-col md:flex-row items-center justify-between gap-6">
               <div>

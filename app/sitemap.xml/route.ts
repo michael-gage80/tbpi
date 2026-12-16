@@ -1,3 +1,5 @@
+import { areas } from "@/lib/areas";
+import { publications } from "@/lib/publications";
 // Served at /sitemap.xml. Implemented as a route handler (rather than the
 // app/sitemap.ts metadata convention) because that convention reserves the
 // /sitemap path, which is already used by the human-facing sitemap page.
@@ -12,6 +14,16 @@ const routes: {
   priority: number;
   changeFrequency: string;
 }[] = [
+  ...areas.map((a) => ({
+    path: "/policy-areas/" + a.slug,
+    priority: 0.7,
+    changeFrequency: "monthly",
+  })),
+  ...publications.map((p) => ({
+    path: "/research/" + p.slug,
+    priority: 0.7,
+    changeFrequency: "monthly",
+  })),
   { path: "/", priority: 1.0, changeFrequency: "weekly" },
   { path: "/about", priority: 0.8, changeFrequency: "monthly" },
   { path: "/research", priority: 0.8, changeFrequency: "weekly" },
@@ -38,7 +50,7 @@ export function GET() {
     <lastmod>${lastmod}</lastmod>
     <changefreq>${changeFrequency}</changefreq>
     <priority>${priority.toFixed(1)}</priority>
-  </url>`
+  </url>`,
     )
     .join("\n");
 
