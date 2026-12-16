@@ -29,8 +29,7 @@
 .opening header,
 .opening nav,
 .actions,
-.btn,
-.label {
+.btn {
   display: flex;
   align-items: center;
 }
@@ -153,26 +152,12 @@ button:hover .icon {
   z-index: 1;
   padding: 52px 0;
 }
-.label {
-  font-weight: 650;
-  font-size: clamp(11px, 0.83vw, 14px);
-  letter-spacing: 0.125em;
-  text-transform: uppercase;
-  gap: 13px;
-}
-.label:before {
-  content: "";
-  display: block;
-  width: 39px;
-  height: 3px;
-  background: var(--accent);
-}
 .opening h1 {
   font-family: var(--font-dm-serif), serif;
   font-weight: 400;
   font-size: min(7.2vw, 125px);
   line-height: 0.98;
-  margin: 0.28em 0 0.38em;
+  margin-bottom: 0.38em;
   letter-spacing: -0.05em;
 }
 .opening em {
@@ -239,9 +224,6 @@ button:hover .icon {
   }
   .intro > :nth-child(3) {
     animation-delay: 0.16s;
-  }
-  .intro > :nth-child(4) {
-    animation-delay: 0.24s;
   }
   @supports (animation-timeline: view()) {
     .art {
@@ -330,7 +312,7 @@ button:hover .icon {
   }
   .opening h1 {
     font-size: clamp(42px, 12.9vw, 84px);
-    margin: 0.38em 0 0.54em;
+    margin-bottom: 0.54em;
   }
   .intro p {
     margin-bottom: 24px;

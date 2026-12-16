@@ -107,7 +107,6 @@ export function HeroSection() {
       <HomeHeader />
       <section id="intro" tabIndex={-1} className={styles.poster}>
         <div className={styles.intro}>
-          <div className={styles.label}>The Black Policy Institute</div>
           <h1>
             Black voices.
             <br />
