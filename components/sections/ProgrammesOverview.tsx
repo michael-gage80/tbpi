@@ -25,7 +25,7 @@ const programmes = [
 
 export function ProgrammesOverview() {
   return (
-    <section className="bg-[#F7F5F2] py-24">
+    <section id="programmes" className="bg-[#F7F5F2] py-24">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

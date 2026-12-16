@@ -24,6 +24,7 @@ const footerLinks = {
     { href: "/media", label: "Media & Press" },
     { href: "/work-with-us", label: "Work With Us" },
     { href: "/contact", label: "Contact" },
+    { href: "/staff", label: "Staff" },
   ],
 };
 

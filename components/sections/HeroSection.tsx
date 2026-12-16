@@ -1,82 +1,147 @@
 "use client";
 
-import { motion } from "framer-motion";
+import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { HeroCanvas } from "@/components/sections/HeroCanvas";
+import { useState, type PointerEvent } from "react";
+import styles from "./HeroSection.module.css";
+
+const navigation = [
+  ["About", "/about"],
+  ["Research", "#research"],
+  ["Policy areas", "/policy-areas"],
+  ["Programmes", "#programmes"],
+  ["Events", "/events"],
+  ["Media", "/media"],
+];
+
+function Arrow({ diagonal = false }: { diagonal?: boolean }) {
+  return (
+    <svg className={styles.icon} aria-hidden="true" viewBox="0 0 24 24">
+      <path d={diagonal ? "M5 19 19 5M6 5h13v13" : "M4 12h16m-7-7 7 7-7 7"} />
+    </svg>
+  );
+}
+
+function HomeHeader() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <header
+      className={open ? styles.open : undefined}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setOpen(false);
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
+      <Link href="#top" onClick={() => setOpen(false)}>
+        <Image
+          className={styles.logo}
+          src="/images/logo/logo.png"
+          alt="The Black Policy Institute"
+          width={2000}
+          height={700}
+          unoptimized
+          priority
+        />
+      </Link>
+      <button
+        type="button"
+        className={styles.menu}
+        aria-label="Menu"
+        aria-expanded={open}
+        aria-controls="home-navigation"
+        onClick={() => setOpen(!open)}
+      >
+        <i />
+        <i />
+      </button>
+      <nav id="home-navigation" aria-label="Main">
+        {navigation.map(([label, href]) => (
+          <Link key={href} href={href} onClick={() => setOpen(false)}>
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <Link className={styles.btn} href="/work-with-us">
+        Work with us <Arrow diagonal />
+      </Link>
+    </header>
+  );
+}
+
+function moveCollage(event: PointerEvent<HTMLDivElement>) {
+  if (
+    event.pointerType !== "mouse" ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return;
+  }
+  const hero = event.currentTarget;
+  hero.style.setProperty(
+    "--x",
+    String(event.clientX / window.innerWidth - 0.5),
+  );
+  hero.style.setProperty(
+    "--y",
+    String(event.clientY / hero.offsetHeight - 0.5),
+  );
+}
 
 export function HeroSection() {
   return (
-    <section className="relative min-h-screen flex items-center bg-[#0A0A0A] pt-20 overflow-hidden">
-      <HeroCanvas />
-      <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8 w-full py-20">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="max-w-4xl"
-        >
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.1 }}
-            className="text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-normal leading-[1.05] tracking-tight text-white"
-          >
-            Evidence-based policy.
+    <div
+      id="top"
+      className={styles.opening}
+      onPointerMove={moveCollage}
+      onPointerLeave={({ currentTarget }) => {
+        currentTarget.style.removeProperty("--x");
+        currentTarget.style.removeProperty("--y");
+      }}
+    >
+      <HomeHeader />
+      <section className={styles.poster}>
+        <div className={styles.intro}>
+          <div className={styles.label}>The Black Policy Institute</div>
+          <h1>
+            Black voices.
             <br />
-            Community-powered
-            <br />
-            <span className="text-[#E8581A]">change.</span>
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.4 }}
-            className="mt-8 max-w-2xl text-lg sm:text-xl text-zinc-400 leading-relaxed"
-            style={{ fontFamily: "var(--font-inter)" }}
-          >
-            We drive racial equity through rigorous research, community
-            empowerment and transformative policy development across the UK.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.6 }}
-            className="mt-10 flex flex-col sm:flex-row gap-4"
-          >
-            <Button
-              asChild
-              className="h-12 px-8 rounded-md bg-[#E8581A] text-white text-base font-medium hover:bg-[#C44A13]"
-            >
-              <Link href="/work-with-us">Commission Us</Link>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              className="h-12 px-8 rounded-md border-white text-white text-base font-medium bg-transparent hover:bg-white/10 hover:text-white"
-            >
-              <Link href="/research">Explore Research</Link>
-            </Button>
-          </motion.div>
-        </motion.div>
-      </div>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: 1.2 }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10"
-      >
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <ChevronDown className="size-6 text-zinc-500" />
-        </motion.div>
-      </motion.div>
-    </section>
+            <em>
+              Better policy.
+              <svg
+                viewBox="0 0 500 23"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path d="M3 19 Q225 -8 496 12 Q245 5 108 19 L140 14 Z" />
+              </svg>
+            </em>
+          </h1>
+          <p>
+            We drive racial equity across the UK through rigorous research,
+            community empowerment and evidence-based policy.
+          </p>
+          <div className={styles.actions}>
+            <Link className={`${styles.btn} ${styles.orange}`} href="#research">
+              Explore research <Arrow />
+            </Link>
+            <Link className={`${styles.btn} ${styles.outline}`} href="/about">
+              About us <Arrow diagonal />
+            </Link>
+          </div>
+        </div>
+        <div className={styles.art}>
+          <Image
+            src="/images/home/collage.png"
+            alt="Print collage of Black Britons, a raised fist and the Palace of Westminster"
+            width={1254}
+            height={1254}
+            unoptimized
+            priority
+          />
+        </div>
+      </section>
+    </div>
   );
 }

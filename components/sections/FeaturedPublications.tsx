@@ -18,7 +18,7 @@ const publications = allPublications.slice(0, 3);
 
 export function FeaturedPublications() {
   return (
-    <section className="bg-white py-24">
+    <section id="research" className="bg-white py-24">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
