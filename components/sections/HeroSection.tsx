@@ -29,7 +29,10 @@ function HomeHeader() {
     <header
       className={open ? styles.open : undefined}
       onKeyDown={(event) => {
-        if (event.key === "Escape") setOpen(false);
+        if (event.key === "Escape" && open) {
+          setOpen(false);
+          event.currentTarget.querySelector("button")?.focus();
+        }
       }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
@@ -100,8 +103,9 @@ export function HeroSection() {
         currentTarget.style.removeProperty("--y");
       }}
     >
+      <a className={styles.skip} href="#intro">Skip to content</a>
       <HomeHeader />
-      <section className={styles.poster}>
+      <section id="intro" tabIndex={-1} className={styles.poster}>
         <div className={styles.intro}>
           <div className={styles.label}>The Black Policy Institute</div>
           <h1>

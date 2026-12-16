@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { CheckCircle } from "lucide-react";
 
 interface Props {
@@ -8,14 +8,20 @@ interface Props {
 }
 
 export function NewsletterForm({ variant }: Props) {
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [errorMsg, setErrorMsg] = useState("");
+  const id = useId();
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
+  const [message, setMessage] = useState("");
+  const pending = status === "loading";
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const form = event.currentTarget;
+    const email = new FormData(form).get("email");
     setStatus("loading");
-    setErrorMsg("");
+    setMessage("");
 
     try {
       const res = await fetch("/api/newsletter", {
@@ -24,86 +30,81 @@ export function NewsletterForm({ variant }: Props) {
         body: JSON.stringify({ email }),
       });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
         setStatus("success");
-        setEmail("");
-      } else {
-        setErrorMsg(data.error || "Something went wrong.");
-        setStatus("error");
+        return;
       }
+      setMessage(
+        res.status === 400
+          ? "Check your email address and try again."
+          : "We couldn’t subscribe you. Please try again later.",
+      );
     } catch {
-      setErrorMsg("Network error. Please try again.");
-      setStatus("error");
+      setMessage("Check your connection and try again.");
     }
+    setStatus("error");
   }
 
-  if (status === "success") {
-    return (
-      <div
-        className={`flex items-center gap-2 ${variant === "banner" ? "justify-center text-white" : "text-white/70"}`}
-        style={{ fontFamily: "var(--font-inter)" }}
-      >
-        <CheckCircle className="size-4 text-[#E8581A] shrink-0" />
-        <span className="text-sm">You&rsquo;re subscribed. Welcome to Policy Pulse!</span>
-      </div>
-    );
-  }
-
-  if (variant === "banner") {
-    return (
-      <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
-        <input
-          type="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Your email address"
-          disabled={status === "loading"}
-          className="h-12 flex-1 px-4 bg-white/10 border border-white/20 rounded-md text-white placeholder:text-zinc-500 text-sm focus:outline-none focus:border-[#E8581A] transition-colors disabled:opacity-50"
-          style={{ fontFamily: "var(--font-inter)" }}
-        />
-        <button
-          type="submit"
-          disabled={status === "loading"}
-          className="h-12 px-8 bg-[#E8581A] hover:bg-[#C44A13] text-white text-sm font-medium rounded-md transition-colors disabled:opacity-60 whitespace-nowrap"
-          style={{ fontFamily: "var(--font-inter)" }}
-        >
-          {status === "loading" ? "Subscribing…" : "Subscribe"}
-        </button>
-        {status === "error" && (
-          <p className="text-red-400 text-xs mt-1 sm:col-span-2 text-center" style={{ fontFamily: "var(--font-inter)" }}>
-            {errorMsg}
-          </p>
-        )}
-      </form>
-    );
-  }
-
-  // footer variant
   return (
-    <div className="w-full md:w-auto">
-      <form onSubmit={handleSubmit} className="flex gap-2">
-        <input
-          type="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Your email address"
-          disabled={status === "loading"}
-          className="flex-1 md:w-64 px-4 py-2.5 bg-white/5 border border-white/20 rounded-md text-sm text-white placeholder-white/40 focus:outline-none focus:border-[#E8581A] transition-colors disabled:opacity-50"
-        />
-        <button
-          type="submit"
-          disabled={status === "loading"}
-          className="px-5 py-2.5 bg-[#E8581A] hover:bg-[#C44A13] text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap disabled:opacity-60"
-        >
-          {status === "loading" ? "…" : "Subscribe"}
-        </button>
-      </form>
-      {status === "error" && (
-        <p className="text-red-400 text-xs mt-1" style={{ fontFamily: "var(--font-inter)" }}>
-          {errorMsg}
-        </p>
+    <div
+      className={
+        variant === "banner"
+          ? "w-full max-w-xl lg:justify-self-end"
+          : "w-full md:max-w-md"
+      }
+    >
+      <div role="status">
+        {status === "success" && (
+          <div className="flex items-center gap-3 text-white">
+            <CheckCircle
+              aria-hidden="true"
+              className="size-5 text-brand-orange shrink-0"
+            />
+            You’re subscribed. Welcome to Policy Pulse!
+          </div>
+        )}
+      </div>
+      {status !== "success" && (
+        <form onSubmit={handleSubmit}>
+          <label
+            htmlFor={id}
+            className="block text-sm font-medium text-white mb-2"
+          >
+            Email address
+          </label>
+          <div className="flex flex-col min-[480px]:flex-row gap-3">
+            <input
+              id={id}
+              type="email"
+              name="email"
+              autoComplete="email"
+              spellCheck={false}
+              required
+              maxLength={254}
+              placeholder="you@example.com"
+              readOnly={pending}
+              aria-describedby={message ? id + "-message" : undefined}
+              onChange={() => {
+                if (message) setMessage("");
+              }}
+              className="min-w-0 h-12 min-[480px]:flex-1 px-5 bg-white/10 border border-white/50 rounded-full text-white placeholder:text-white/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            />
+            <button
+              type="submit"
+              disabled={pending}
+              className="h-12 min-w-36 px-5 rounded-full bg-brand-orange hover:bg-white text-brand-black text-sm font-semibold cursor-pointer transition-colors disabled:cursor-wait disabled:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              {pending ? "Subscribing…" : "Subscribe"}
+            </button>
+          </div>
+          <div
+            role="alert"
+            id={id + "-message"}
+            className="text-red-200 text-sm mt-2"
+          >
+            {message}
+          </div>
+        </form>
       )}
     </div>
   );

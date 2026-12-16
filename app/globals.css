@@ -54,6 +54,7 @@
 
 :root {
   --radius: 0.5rem;
+  --page-gutter: max(5.6vw, (100vw - 1540px) / 2);
 
   /* TBPI Brand Tokens */
   --brand-orange: #E8581A;
@@ -254,7 +255,6 @@
   .animate-marquee,
   [style*="tbpiLed"],
   .ops-anim { animation: none !important; }
-  html { scroll-behavior: auto; }
 }
 
 /* Marquee animation */
@@ -275,5 +275,9 @@ html {
 /* Selection */
 ::selection {
   background-color: var(--brand-orange);
-  color: white;
+  color: var(--brand-black);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }

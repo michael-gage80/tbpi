@@ -1,95 +1,97 @@
-"use client";
-
-import { motion } from "framer-motion";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-  CardFooter,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { publications as allPublications, TOPIC_COLOURS } from "@/components/sections/research/PublicationsGrid";
+import { ArrowRight, ArrowUpRight, Download } from "lucide-react";
+import { publications } from "@/lib/publications";
+import styles from "./Home.module.css";
 
-const publications = allPublications.slice(0, 3);
+function Print({ index }: { index: number }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={styles.print}
+      viewBox="0 0 400 220"
+      preserveAspectRatio="xMidYMid slice"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
+      <g>
+        {Array.from({ length: 36 }, (_, i) => {
+          if (index === 0) {
+            return (
+              <ellipse
+                key={i}
+                cx="200"
+                cy="110"
+                rx="186"
+                ry="64"
+                transform={`rotate(${i * 5} 200 110)`}
+              />
+            );
+          }
+          if (index === 1) {
+            return (
+              <path
+                key={i}
+                d={`M-20 ${16 + i * 8} Q100 ${365 - i * 11} 200 ${54 + i * 3} T420 ${-30 + i * 9}`}
+              />
+            );
+          }
+          return (
+            <rect
+              key={i}
+              x={20 + i * 4}
+              y={-70 + i * 4}
+              width={360 - i * 8}
+              height={360 - i * 8}
+              transform={`rotate(${i * 4} 200 110)`}
+            />
+          );
+        })}
+      </g>
+    </svg>
+  );
+}
 
 export function FeaturedPublications() {
   return (
-    <section id="research" className="bg-white py-24">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="mb-14"
-        >
-          <h2 className="text-3xl sm:text-4xl text-[#0A0A0A]">
-            Latest Research &amp; Publications
-          </h2>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {publications.map((pub, i) => (
-            <motion.div
-              key={pub.title}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.5, delay: i * 0.15 }}
-            >
-              <Card className="h-full border-zinc-200 hover:shadow-md transition-shadow">
-                <CardHeader>
-                  <div className="flex flex-wrap items-center gap-2 mb-2">
-                    {pub.topics.map((t) => (
-                      <Badge
-                        key={t}
-                        className="text-white"
-                        style={{ backgroundColor: TOPIC_COLOURS[t] || "#E8581A" }}
-                      >
-                        {t}
-                      </Badge>
-                    ))}
-                    <span
-                      className="text-xs text-zinc-500"
-                      style={{ fontFamily: "var(--font-inter)" }}
-                    >
-                      {pub.type}
-                    </span>
-                  </div>
-                  <CardTitle className="text-lg leading-snug">
-                    {pub.title}
-                  </CardTitle>
-                  <CardDescription
-                    style={{ fontFamily: "var(--font-inter)" }}
-                  >
-                    {pub.author} &middot; {pub.date}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p
-                    className="text-sm text-zinc-600 line-clamp-2"
-                    style={{ fontFamily: "var(--font-inter)" }}
-                  >
-                    {pub.abstract}
-                  </p>
-                </CardContent>
-                <CardFooter>
-                  <Link
-                    href="/research"
-                    className="inline-flex items-center gap-1 text-sm font-medium text-[#E8581A] hover:text-[#C44A13] transition-colors"
-                    style={{ fontFamily: "var(--font-inter)" }}
-                  >
-                    Read More <ArrowRight className="size-4" />
-                  </Link>
-                </CardFooter>
-              </Card>
-            </motion.div>
-          ))}
-        </div>
+    <section
+      id="research"
+      className={styles.research}
+      aria-labelledby="research-title"
+    >
+      <div className={styles.heading}>
+        <h2 id="research-title">Latest research</h2>
+        <Link href="/research">
+          All publications <ArrowRight aria-hidden="true" />
+        </Link>
+      </div>
+      <div className={styles.publications}>
+        {publications.slice(0, 3).map((pub, index) => {
+          const docx = pub.file?.endsWith(".docx");
+          return (
+            <article key={pub.title}>
+              <Print index={index} />
+              <p className={styles.meta}>
+                {pub.type} &nbsp; / &nbsp; {pub.date}
+              </p>
+              <h3>{pub.title}</h3>
+              <p>{pub.author}</p>
+              <a href={pub.file ?? "/research"} download={docx}>
+                {docx
+                  ? "Download DOCX"
+                  : pub.file
+                    ? "Read PDF"
+                    : "View research"}
+                <span className="sr-only"> — {pub.title}</span>
+                {docx ? (
+                  <Download aria-hidden="true" />
+                ) : (
+                  <ArrowUpRight aria-hidden="true" />
+                )}
+              </a>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
