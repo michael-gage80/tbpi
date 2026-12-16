@@ -1,9 +1,13 @@
+import image from "@/public/images/editorial/programmes.webp";
 import { Lead, Block, Action, Endnote } from "@/components/editorial/Edition";
 export default function Programmes() {
   return (
     <div className="edition">
       <Lead
-        art="programmes"
+        art={{
+          image,
+          alt: "A young woman addresses a policy roundtable while a fellow participant listens.",
+        }}
         title={
           <>
             Our <em>programmes.</em>

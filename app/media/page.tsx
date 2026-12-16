@@ -1,3 +1,4 @@
+import image from "@/public/images/editorial/media.webp";
 import { Lead, Block, Action, Endnote } from "@/components/editorial/Edition";
 import { Podcasts } from "@/components/editorial/Podcasts";
 const pressHits = [
@@ -30,7 +31,10 @@ export default function Media() {
             Media <em>and press.</em>
           </>
         }
-        art="media"
+        art={{
+          image,
+          alt: "A broadcaster speaks into a studio microphone as orange sound waves cross the mixing desk.",
+        }}
         intro="Listen to our conversations about race, power and public policy, read coverage of our work or reach our press office."
       >
         <Action href="#podcasts">Listen to the podcasts</Action>

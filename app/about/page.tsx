@@ -1,3 +1,4 @@
+import image from "@/public/images/editorial/about.webp";
 import { Lead, Block, Action } from "@/components/editorial/Edition";
 import { TeamBios } from "@/components/sections/about/TeamBios";
 
@@ -15,7 +16,10 @@ export default function About() {
             About the <em>Institute.</em>
           </>
         }
-        art="about"
+        art={{
+          image,
+          alt: "Two researchers study a street map with orange lines tracing the river.",
+        }}
         intro="The Black Policy Institute is a non-partisan think tank bringing Black communities, researchers and policymakers together to advance racial equity in the UK."
       >
         <Action href="#team">Meet the team</Action>

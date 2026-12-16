@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
@@ -77,7 +77,7 @@ export function Lead({
 }: {
   title: ReactNode;
   intro?: string;
-  art?: string | number;
+  art?: { image: StaticImageData; alt: string } | number;
   children?: ReactNode;
 }) {
   return (
@@ -87,12 +87,10 @@ export function Lead({
         {intro && <p>{intro}</p>}
         {children}
       </div>
-      {typeof art === "string" ? (
+      {typeof art === "object" ? (
         <Image
-          src={"/images/editorial/" + art + ".png"}
-          width={1536}
-          height={1024}
-          alt=""
+          src={art.image}
+          alt={art.alt}
           priority
           sizes="(max-width:760px) 95vw, 46vw"
         />

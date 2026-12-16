@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { type PointerEvent } from "react";
+import collage from "@/public/images/home/collage.webp";
 import styles from "./HeroSection.module.css";
 
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
@@ -73,11 +74,9 @@ export function HeroSection() {
         </div>
         <div className={styles.art}>
           <Image
-            src="/images/home/collage.png"
-            alt="Print collage of Black Britons, a raised fist and the Palace of Westminster"
-            width={1254}
-            height={1254}
-            unoptimized
+            src={collage}
+            alt="A Black woman looks ahead over contemporary civic buildings linked by flowing orange lines."
+            sizes="(max-width: 760px) 95vw, 50vw"
             priority
           />
         </div>
