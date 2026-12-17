@@ -1,8 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import { SpotifyPlayer } from "@/components/editorial/SpotifyPlayer";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { ComingSoon } from "@/app/coded-out/CodedOut";
-import { codedOutCover, episodes } from "@/app/coded-out/episodes";
+import {
+  codedOutCover,
+  episodes,
+  spotifyShowUrl,
+} from "@/app/coded-out/episodes";
 import styles from "./Home.module.css";
 
 export function LatestPodcast() {
@@ -20,19 +24,23 @@ export function LatestPodcast() {
         sizes="(max-width: 700px) 60vw, (max-width: 1600px) 30vw, 480px"
       />
       <div>
-        <div className="flex flex-wrap items-center gap-4">
-          <h2 id="podcast-title" className={styles.meta}>
-            Latest podcast
-          </h2>
-          <ComingSoon />
-        </div>
+        <h2 id="podcast-title" className={styles.meta}>
+          Latest podcast
+        </h2>
         <h3>Coded Out</h3>
         <p>
           Who gets hired, stopped by police or flagged at the checkout? In this
           three-part series, Ethan Ward explores how AI shapes everyday life for
           Black Londoners.
         </p>
+        <SpotifyPlayer
+          title={`Coded Out: ${episodes[0].title}`}
+          spotifyUrl={episodes[0].spotifyUrl}
+        />
         <div className={styles.podcastLinks}>
+          <a href={spotifyShowUrl}>
+            Listen on Spotify <ArrowUpRight aria-hidden="true" />
+          </a>
           <Link href={`/coded-out/${episodes[0].slug}`}>
             Read show notes for episode one <ArrowUpRight aria-hidden="true" />
           </Link>

@@ -1,3 +1,5 @@
+export const spotifyShowUrl =
+  "https://open.spotify.com/show/0ZdqRzfH0NrOmOrKDMrXbO";
 export const codedOutCover = "/images/podcasts/coded-out-cover.png";
 export const showDescription =
   "AI already decides who gets hired, who gets stopped by police, and who gets flagged at the shop checkout. Coded Out is a three-part series from The Black Policy Institute about what these systems mean for Black Londoners. Host Ethan Ward talks with a researcher who studies them, a shopper who was repeatedly flagged by them, and an organizer who helped get one scrapped.";
@@ -5,6 +7,7 @@ export const episodes = [
   {
     slug: "the-systems-around-us",
     title: "The Systems Around Us, with Dr. Nessa Keddo",
+    spotifyUrl: "https://open.spotify.com/episode/5G7C7CFb6Xs9rsoxzX9liX",
     intro:
       "AI already shapes who gets hired, which creators get seen, and how ads target Black Londoners. Dr. Nessa Keddo of King’s College London explains how it works.",
     pageTitle: "AI and Black Londoners: Coded Out Ep. 1 with Dr. Nessa Keddo",
@@ -133,6 +136,7 @@ export const episodes = [
   {
     slug: "when-algorithms-decide",
     title: "When Algorithms Decide, with Carol Myers",
+    spotifyUrl: "https://open.spotify.com/episode/24MwK5c4Q3qD2TI2gj4hO7",
     intro:
       "Carol Myers was pulled aside at self-checkout again and again, each time told “it’s just the AI.” She tells Ethan Ward what happened and who wasn’t stopped.",
     pageTitle: "Facial recognition in shops: Coded Out Ep. 2 with Carol Myers",
@@ -251,6 +255,7 @@ export const episodes = [
   {
     slug: "fighting-back",
     title: "Fighting Back, with Sara Chitseko",
+    spotifyUrl: "https://open.spotify.com/episode/2gtKjCd4X7OftBuTb9EHyh",
     intro:
       "London communities got the Met’s Gangs Matrix scrapped. Sara Chitseko helped lead that campaign, and she explains how it shapes the fight against AI policing.",
     pageTitle: "Fighting AI policing: Coded Out Ep. 3 with Sara Chitseko",
