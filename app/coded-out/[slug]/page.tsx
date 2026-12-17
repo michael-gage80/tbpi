@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Action, Block } from "@/components/editorial/Edition";
+import { SpotifyPlayer } from "@/components/editorial/SpotifyPlayer";
 import { EpisodeLinks } from "../CodedOut";
 import { codedOutCover, credits, episodes } from "../episodes";
 
@@ -41,6 +42,10 @@ export default async function EpisodePage({ params }: Props) {
           </span>
           <h1>{episode.title}</h1>
           <p>{episode.intro}</p>
+          <SpotifyPlayer
+            title={`Coded Out: ${episode.title}`}
+            spotifyUrl={episode.spotifyUrl}
+          />
           <Action href={episode.spotifyUrl}>Listen on Spotify</Action>
         </div>
         <div className="mx-auto w-full max-w-96 max-md:max-w-40 max-md:mt-6">

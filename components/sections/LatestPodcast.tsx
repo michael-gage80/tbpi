@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { SpotifyPlayer } from "@/components/editorial/SpotifyPlayer";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import {
   codedOutCover,
@@ -32,6 +33,10 @@ export function LatestPodcast() {
           three-part series, Ethan Ward explores how AI shapes everyday life for
           Black Londoners.
         </p>
+        <SpotifyPlayer
+          title={`Coded Out: ${episodes[0].title}`}
+          spotifyUrl={episodes[0].spotifyUrl}
+        />
         <div className={styles.podcastLinks}>
           <a href={spotifyShowUrl}>
             Listen on Spotify <ArrowUpRight aria-hidden="true" />

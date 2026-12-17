@@ -1,6 +1,9 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import Image from "next/image";
+import { Action } from "./Edition";
+import { SpotifyPlayer } from "./SpotifyPlayer";
+
 type Episode = {
   ep: string;
   title: string;
@@ -8,12 +11,14 @@ type Episode = {
   date: string;
   duration: string;
   audio: string;
+  spotifyUrl?: string;
 };
 
 const episodes: Episode[] = [
   {
     ep: "E01",
     title: "Journey of a Policy Advisor",
+    spotifyUrl: "https://open.spotify.com/episode/78szf1FFq0knIj7ip0DRH9",
     guest: "Elijah Amoako",
     date: "Oct 2024",
     duration: "34 min",
@@ -23,6 +28,7 @@ const episodes: Episode[] = [
   {
     ep: "E02",
     title: "Journey of a Legal Associate",
+    spotifyUrl: "https://open.spotify.com/episode/5PAAFbtjeDgkNtGmLrcCU4",
     guest: "Blaise Nsenguwera, Freshfields",
     date: "Oct 2024",
     duration: "29 min",
@@ -32,6 +38,7 @@ const episodes: Episode[] = [
   {
     ep: "E03",
     title: "Journey of a Senior Analyst",
+    spotifyUrl: "https://open.spotify.com/episode/3bnhvkZseWFDXjq9jtSzan",
     guest: "Ra-Venne Scholar",
     date: "Oct 2024",
     duration: "34 min",
@@ -41,6 +48,7 @@ const episodes: Episode[] = [
   {
     ep: "E04",
     title: "Journey of a President",
+    spotifyUrl: "https://open.spotify.com/episode/7CThg9KlqHglGsb56XD4bH",
     guest: "I. Stephanie Boyce",
     date: "Oct 2024",
     duration: "26 min",
@@ -50,6 +58,7 @@ const episodes: Episode[] = [
   {
     ep: "E05",
     title: "Journey of a Barristeress",
+    spotifyUrl: "https://open.spotify.com/episode/4ZQZ8j4frH5uN8OMsvhGsx",
     guest: "Jennifer Olley",
     date: "Oct 2024",
     duration: "19 min",
@@ -59,6 +68,7 @@ const episodes: Episode[] = [
   {
     ep: "E06",
     title: "Journey of a Barrister",
+    spotifyUrl: "https://open.spotify.com/episode/3xumATrfiH3tf7bU343BGw",
     guest: "Stephen Akinsanya",
     date: "Oct 2024",
     duration: "32 min",
@@ -98,6 +108,7 @@ const shows = [
   {
     title: "Trailblazing Leaders of Tomorrow",
     cover: "trailblazing-leaders.png",
+    spotifyShowUrl: "https://open.spotify.com/show/6wQ1Id8wqLR6NgyizYEyNc",
     episodes,
   },
 ];
@@ -122,7 +133,12 @@ export function Podcasts({ codedOut }: { codedOut: ReactNode }) {
         ))}
       </div>
       {show.episodes ? (
-        <PodcastPlayer show={show} episode={episode} setEpisode={setEpisode} />
+        <PodcastPlayer
+          key={show.title}
+          show={show}
+          episode={episode}
+          setEpisode={setEpisode}
+        />
       ) : (
         codedOut
       )}
@@ -135,11 +151,17 @@ function PodcastPlayer({
   episode,
   setEpisode,
 }: {
-  show: { title: string; cover: string; episodes: Episode[] };
+  show: {
+    title: string;
+    cover: string;
+    spotifyShowUrl?: string;
+    episodes: Episode[];
+  };
   episode: number;
   setEpisode: (index: number) => void;
 }) {
   const active = show.episodes[episode];
+  const [useDirectAudio, setUseDirectAudio] = useState(false);
   return (
     <>
       <div className="player">
@@ -155,16 +177,38 @@ function PodcastPlayer({
           </span>
           <h3>{active.title}</h3>
           <p>{active.guest}</p>
-          <audio
-            key={active.audio}
-            aria-label={active.title}
-            preload="none"
-            src={active.audio}
-            controls
-          />
-          <a className="ed-bare text-sm" href={active.audio}>
-            Open audio file
-          </a>
+          {active.spotifyUrl && !useDirectAudio ? (
+            <SpotifyPlayer
+              title={active.title}
+              spotifyUrl={active.spotifyUrl}
+            />
+          ) : (
+            <>
+              <audio
+                key={active.audio}
+                aria-label={active.title}
+                preload="none"
+                src={active.audio}
+                controls
+              />
+              <a className="ed-bare text-sm" href={active.audio}>
+                Open audio file
+              </a>
+            </>
+          )}
+          {show.spotifyShowUrl && active.spotifyUrl && (
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Action href={show.spotifyShowUrl}>Listen on Spotify</Action>
+              <button
+                className="ed-bare min-h-11 text-sm"
+                onClick={() => setUseDirectAudio(!useDirectAudio)}
+              >
+                {useDirectAudio
+                  ? "Use Spotify player"
+                  : "Play full episode without Spotify"}
+              </button>
+            </div>
+          )}
         </div>
       </div>
       {show.episodes.map((e, i) => (

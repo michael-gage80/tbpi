@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { EpisodePlaylist } from "./EpisodePlaylist";
 import { Action } from "@/components/editorial/Edition";
 import {
   codedOutCover,
@@ -9,7 +10,7 @@ import {
   spotifyShowUrl,
 } from "./episodes";
 
-export function EpisodeLinks({ except }: { except?: string }) {
+export function EpisodeLinks({ except }: { except: string }) {
   return (
     <nav aria-label="Coded Out episodes">
       {episodes.map(
@@ -53,7 +54,13 @@ export function CodedOut() {
           </div>
         </div>
       </div>
-      <EpisodeLinks />
+      <EpisodePlaylist
+        episodes={episodes.map(({ slug, title, spotifyUrl }) => ({
+          slug,
+          title,
+          spotifyUrl,
+        }))}
+      />
     </>
   );
 }
