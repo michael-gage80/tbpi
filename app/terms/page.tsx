@@ -1,3 +1,4 @@
+import {Lead} from "@/components/editorial/Edition";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -39,31 +40,9 @@ function Section({
 /* ------------------------------------------------------------------ */
 export default function TermsOfServicePage() {
   return (
-    <>
-      {/* Hero */}
-      <section className="bg-[#0A0A0A] pt-32 pb-20 px-4 sm:px-6 lg:px-8 relative">
-        <div className="absolute top-0 left-0 right-0 h-1 bg-[#E8581A]" />
-        <div className="max-w-7xl mx-auto">
-          <span className="inline-block text-xs font-semibold uppercase tracking-widest mb-4 px-3 py-1 rounded-full text-[#E8581A] bg-[#E8581A]/10 border border-[#E8581A]/30">
-            Legal
-          </span>
-          <h1
-            className="text-5xl sm:text-6xl font-normal text-white leading-tight mb-4"
-            style={{ fontFamily: "var(--font-dm-serif)" }}
-          >
-            Terms of <span className="text-[#E8581A]">Service</span>
-          </h1>
-          <p className="text-lg text-white/60 max-w-2xl">
-            The terms and conditions governing your use of our website and
-            services.
-          </p>
-        </div>
-      </section>
-
-      {/* Body */}
-      <section className="bg-[#F7F5F2] py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mx-auto">
-          <div className="bg-white rounded-2xl p-8 sm:p-10 border border-[#E5E2DF] shadow-sm space-y-10">
+    <div className="edition">
+      <Lead title="Terms of service"/>
+      <div className="ed-legal space-y-10">
             {/* Effective date */}
             <p className="text-sm text-[#6B6B6B]">
               <strong className="text-[#0A0A0A]">Effective date:</strong> 12
@@ -405,9 +384,7 @@ export default function TermsOfServicePage() {
                 &larr; Back to homepage
               </Link>
             </div>
-          </div>
-        </div>
-      </section>
-    </>
+      </div>
+    </div>
   );
 }

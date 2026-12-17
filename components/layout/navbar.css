@@ -1,0 +1,221 @@
+:root {
+  --mast-height: clamp(84px, 7vw, 112px);
+}
+html {
+  scroll-padding-top: calc(var(--mast-height) + 10px);
+}
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--brand-surface);
+  padding: 0 var(--page-gutter);
+  height: var(--mast-height);
+  box-shadow: inset 0 -1px #13131335;
+  font-size: clamp(14px, 1.04vw, 18px);
+  font-weight: 550;
+  transition: transform 0.24s ease-out;
+}
+.masthead[data-hidden="true"]:not(:focus-within) {
+  transform: translateY(-101%);
+}
+.masthead a,
+.masthead button {
+  touch-action: manipulation;
+}
+.masthead button {
+  cursor: pointer;
+}
+.masthead :focus-visible {
+  outline: 3px solid var(--brand-orange-dark);
+  outline-offset: 2px;
+}
+.mast-logo {
+  width: clamp(160px, 13.8vw, 238px);
+  max-width: none;
+  margin-left: -1vw;
+}
+.skip-main {
+  position: absolute;
+  transform: translateY(-200%);
+  padding: 12px 20px;
+  background: black;
+  color: white;
+  z-index: 1;
+}
+.skip-main:focus {
+  transform: none;
+}
+.masthead nav,
+.mast-group,
+.mast-list a,
+.mast-action {
+  display: flex;
+  align-items: center;
+}
+.masthead nav {
+  gap: clamp(8px, 1.35vw, 28px);
+}
+.mast-group {
+  position: relative;
+}
+.mast-group button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 44px;
+}
+.mast-group button svg {
+  transition: transform 0.18s ease-out;
+}
+.mast-group button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.mast-link {
+  padding: 12px 0;
+}
+.mast-link:hover,
+.mast-link[aria-current],
+.mast-group button:hover {
+  color: #ab3910;
+}
+.mast-list {
+  position: absolute;
+  top: 100%;
+  left: -20px;
+  width: 310px;
+  padding: 10px 22px;
+  background: white;
+  box-shadow: 0 14px 28px #0002;
+  border-top: 3px solid var(--brand-orange);
+  max-height: 65dvh;
+  overflow: auto;
+}
+.mast-group:nth-last-of-type(-n + 2) .mast-list {
+  left: auto;
+  right: 0;
+}
+.mast-list a {
+  gap: 18px;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 12px 0;
+  font-size: 15px;
+}
+.mast-list svg {
+  flex-shrink: 0;
+}
+.mast-list a + a {
+  border-top: 1px solid #0002;
+}
+.mast-list a:hover {
+  color: #ab3910;
+}
+.mast-action {
+  gap: 14px;
+  background: var(--brand-black);
+  color: white;
+  border-radius: 50px;
+  height: 45px;
+  padding: 0 21px;
+  transition:
+    background-color 0.18s,
+    color 0.18s;
+}
+.mast-action:hover {
+  background: var(--brand-orange);
+  color: black;
+}
+.mast-toggle,
+.mast-contact {
+  display: none;
+}
+@media (max-width: 1080px) {
+  .mast-toggle {
+    display: grid;
+    align-items: center;
+    justify-content: end;
+    width: 44px;
+    height: 44px;
+    order: 1;
+  }
+  .mast-action {
+    margin-left: auto;
+  }
+  .masthead nav {
+    display: none;
+  }
+  .masthead nav[data-open="true"] {
+    display: block;
+    position: absolute;
+    inset: 100% 0 auto;
+    background: var(--brand-surface);
+    box-shadow: 0 18px 22px #0002;
+    max-height: calc(100dvh - var(--mast-height));
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 10px var(--page-gutter) 36px;
+  }
+  .mast-group,
+  .mast-contact {
+    border-top: 1px solid #0002;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .mast-group button {
+    width: 48px;
+    justify-content: end;
+  }
+  .mast-group button svg {
+    width: 22px;
+    height: 22px;
+  }
+  .mast-link,
+  .mast-contact {
+    font: 24px var(--font-dm-serif);
+    padding-block: 12px;
+    display: block;
+    flex: 1;
+  }
+  .mast-group .mast-list {
+    position: static;
+    width: 100%;
+    max-height: none;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    padding: 0 0 10px 14px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --mast-height: 73px;
+  }
+  .mast-logo {
+    width: 134px;
+    margin-left: -8px;
+  }
+  .mast-action {
+    font-size: 12px;
+    gap: 7px;
+    height: 38px;
+    padding: 0 14px;
+  }
+}
+@media (max-width: 370px) {
+  .mast-logo {
+    width: 116px;
+  }
+  .mast-action {
+    padding: 0 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .masthead,
+  .masthead * {
+    transition: none !important;
+  }
+}

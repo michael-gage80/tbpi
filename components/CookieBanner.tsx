@@ -2,72 +2,93 @@
 
 import { useState, useEffect } from "react";
 
+import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+
 const STORAGE_KEY = "tbpi_cookie_consent";
+type Choice = "accepted" | "declined";
+
+function storedChoice(): Choice | null {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored === "accepted" || stored === "declined") return stored;
+  } catch {
+    // Private browsing or sandboxed frames may prevent access.
+  }
+  return null;
+}
 
 export function CookieBanner() {
-  const [visible, setVisible] = useState(false);
+  const [consent, setConsent] = useState<Choice | null>();
 
   useEffect(() => {
-    // localStorage is browser-only, so consent can't be read during render
-    // without a hydration mismatch — this one-time mount read is the intended
-    // use of an effect to sync with an external (browser) system.
-    const stored = localStorage.getItem(STORAGE_KEY);
+    // Read browser storage after hydration to keep the initial render stable.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!stored) setVisible(true);
+    setConsent(storedChoice());
   }, []);
 
-  function accept() {
-    localStorage.setItem(STORAGE_KEY, "accepted");
-    setVisible(false);
+  function choose(value: Choice) {
+    setConsent(value);
+    try {
+      localStorage.setItem(STORAGE_KEY, value);
+    } catch {
+      // Honour the choice in memory for this visit.
+    }
   }
 
-  function decline() {
-    localStorage.setItem(STORAGE_KEY, "declined");
-    setVisible(false);
-  }
+  if (consent === "accepted") {
+    return (
+      <>
+        {/* Google tag (gtag.js) */}
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-LHXMQ2RF68"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
 
-  if (!visible) return null;
+            gtag('config', 'G-LHXMQ2RF68');
+          `}
+        </Script>
+        <Analytics />
+        <SpeedInsights />
+      </>
+    );
+  }
+  if (consent !== null) return null;
 
   return (
-    <div
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-zinc-200 bg-white px-4 py-4 sm:px-6"
-      role="dialog"
+    <section
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-black/20 bg-white px-[var(--page-gutter)] py-3 pb-[max(12px,env(safe-area-inset-bottom))] flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
       aria-label="Cookie consent"
     >
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p
-          className="text-sm text-zinc-600 leading-relaxed"
-          style={{ fontFamily: "var(--font-inter)" }}
+      <p className="text-sm text-zinc-800 leading-relaxed">
+        We use analytics cookies to understand how people use our site.{" "}
+        <a
+          href="/privacy"
+          className="underline underline-offset-4 hover:text-brand-orange-dark"
         >
-          We use cookies to analyse site traffic and improve your experience.
-          By clicking <strong>Accept</strong>, you consent to our use of
-          analytics cookies. You can read our{" "}
-          <a
-            href="/privacy"
-            className="underline underline-offset-2 hover:text-zinc-900 transition-colors"
-          >
-            Privacy Policy
-          </a>{" "}
-          for more detail.
-        </p>
-
-        <div className="flex shrink-0 gap-3">
-          <button
-            onClick={decline}
-            className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
-            style={{ fontFamily: "var(--font-inter)" }}
-          >
-            Decline
-          </button>
-          <button
-            onClick={accept}
-            className="rounded-md px-4 py-2 text-sm font-medium text-white transition-all hover:brightness-90"
-            style={{ backgroundColor: "#E8581A", fontFamily: "var(--font-inter)" }}
-          >
-            Accept
-          </button>
-        </div>
+          Privacy policy
+        </a>
+      </p>
+      <div className="flex shrink-0 gap-3">
+        <button
+          onClick={() => choose("declined")}
+          className="flex-1 md:flex-none h-11 rounded-full border border-brand-black px-5 text-sm font-medium hover:bg-brand-surface cursor-pointer"
+        >
+          Decline
+        </button>
+        <button
+          onClick={() => choose("accepted")}
+          className="flex-1 md:flex-none h-11 rounded-full bg-brand-orange text-brand-black px-5 text-sm font-semibold hover:bg-brand-black hover:text-white cursor-pointer"
+        >
+          Accept
+        </button>
       </div>
-    </div>
+    </section>
   );
 }

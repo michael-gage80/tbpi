@@ -2,72 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type PointerEvent } from "react";
+import { type PointerEvent } from "react";
+import collage from "@/public/images/home/collage.webp";
 import styles from "./HeroSection.module.css";
-
-const navigation = [
-  ["About", "/about"],
-  ["Research", "#research"],
-  ["Policy areas", "/policy-areas"],
-  ["Programmes", "#programmes"],
-  ["Events", "/events"],
-  ["Media", "/media"],
-];
 
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return (
     <svg className={styles.icon} aria-hidden="true" viewBox="0 0 24 24">
       <path d={diagonal ? "M5 19 19 5M6 5h13v13" : "M4 12h16m-7-7 7 7-7 7"} />
     </svg>
-  );
-}
-
-function HomeHeader() {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <header
-      className={open ? styles.open : undefined}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") setOpen(false);
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}
-    >
-      <Link href="#top" onClick={() => setOpen(false)}>
-        <Image
-          className={styles.logo}
-          src="/images/logo/logo.png"
-          alt="The Black Policy Institute"
-          width={2000}
-          height={700}
-          unoptimized
-          priority
-        />
-      </Link>
-      <button
-        type="button"
-        className={styles.menu}
-        aria-label="Menu"
-        aria-expanded={open}
-        aria-controls="home-navigation"
-        onClick={() => setOpen(!open)}
-      >
-        <i />
-        <i />
-      </button>
-      <nav id="home-navigation" aria-label="Main">
-        {navigation.map(([label, href]) => (
-          <Link key={href} href={href} onClick={() => setOpen(false)}>
-            {label}
-          </Link>
-        ))}
-      </nav>
-      <Link className={styles.btn} href="/work-with-us">
-        Work with us <Arrow diagonal />
-      </Link>
-    </header>
   );
 }
 
@@ -100,10 +43,8 @@ export function HeroSection() {
         currentTarget.style.removeProperty("--y");
       }}
     >
-      <HomeHeader />
-      <section className={styles.poster}>
+      <section id="intro" tabIndex={-1} className={styles.poster}>
         <div className={styles.intro}>
-          <div className={styles.label}>The Black Policy Institute</div>
           <h1>
             Black voices.
             <br />
@@ -133,11 +74,9 @@ export function HeroSection() {
         </div>
         <div className={styles.art}>
           <Image
-            src="/images/home/collage.png"
-            alt="Print collage of Black Britons, a raised fist and the Palace of Westminster"
-            width={1254}
-            height={1254}
-            unoptimized
+            src={collage}
+            alt="A Black woman looks ahead over contemporary civic buildings linked by flowing orange lines."
+            sizes="(max-width: 760px) 95vw, 50vw"
             priority
           />
         </div>

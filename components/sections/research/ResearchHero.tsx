@@ -1,7 +1,7 @@
 "use client";
 
 import { PageHero } from "@/components/sections/PageHero";
-import { publications } from "@/components/sections/research/PublicationsGrid";
+import { publications } from "@/lib/publications";
 
 export function ResearchHero() {
   return (
