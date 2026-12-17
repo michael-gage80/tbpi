@@ -1,6 +1,8 @@
 import image from "@/public/images/editorial/media.webp";
 import { Lead, Block, Action, Endnote } from "@/components/editorial/Edition";
 import { Podcasts } from "@/components/editorial/Podcasts";
+import { CodedOut } from "@/app/coded-out/CodedOut";
+
 const pressHits = [
   {
     outlet: "Islington Tribune",
@@ -40,7 +42,7 @@ export default function Media() {
         <Action href="#podcasts">Listen to the podcasts</Action>
       </Lead>
       <Block title="Podcasts" id="podcasts" wide>
-        <Podcasts />
+        <Podcasts codedOut={<CodedOut />} />
       </Block>
       <Block title="In the press" id="press" tone="paper">
         {pressHits.map((hit) => (

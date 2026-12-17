@@ -1,3 +1,4 @@
+import { episodes } from "@/app/coded-out/episodes";
 import { areas } from "@/lib/areas";
 import { publications } from "@/lib/publications";
 // Served at /sitemap.xml. Implemented as a route handler (rather than the
@@ -33,6 +34,11 @@ const routes: {
   { path: "/programmes/fglp", priority: 0.7, changeFrequency: "monthly" },
   { path: "/events", priority: 0.8, changeFrequency: "weekly" },
   { path: "/media", priority: 0.8, changeFrequency: "weekly" },
+  ...episodes.map(({ slug }) => ({
+    path: "/coded-out/" + slug,
+    priority: 0.7,
+    changeFrequency: "monthly",
+  })),
   { path: "/work-with-us", priority: 0.8, changeFrequency: "monthly" },
   { path: "/contact", priority: 0.7, changeFrequency: "monthly" },
   { path: "/sitemap", priority: 0.3, changeFrequency: "monthly" },
