@@ -2,15 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Action } from "@/components/editorial/Edition";
-import { codedOutCover, episodes, showDescription } from "./episodes";
-
-export function ComingSoon() {
-  return (
-    <span className="inline-flex rounded-full bg-brand-orange px-3 py-1 text-sm font-semibold text-brand-black">
-      Coming soon
-    </span>
-  );
-}
+import {
+  codedOutCover,
+  episodes,
+  showDescription,
+  spotifyShowUrl,
+} from "./episodes";
 
 export function EpisodeLinks({ except }: { except?: string }) {
   return (
@@ -46,12 +43,14 @@ export function CodedOut() {
           height={360}
         />
         <div>
-          <ComingSoon />
-          <h3 className="mt-4">Coded Out</h3>
+          <h3>Coded Out</h3>
           <p>{showDescription}</p>
-          <Action inline href={`/coded-out/${episodes[0].slug}`}>
-            Read show notes for episode one
-          </Action>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Action href={spotifyShowUrl}>Listen on Spotify</Action>
+            <Action inline href={`/coded-out/${episodes[0].slug}`}>
+              Read show notes for episode one
+            </Action>
+          </div>
         </div>
       </div>
       <EpisodeLinks />
