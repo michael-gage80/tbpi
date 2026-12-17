@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Image from "next/image";
 type Episode = {
   ep: string;
@@ -89,6 +89,7 @@ const peoplePowerPolicyEpisodes: Episode[] = [
 ];
 
 const shows = [
+  { title: "Coded Out" },
   {
     title: "People, Power & Policy",
     cover: "people-power-policy.jpeg",
@@ -100,11 +101,10 @@ const shows = [
     episodes,
   },
 ];
-export function Podcasts() {
+export function Podcasts({ codedOut }: { codedOut: ReactNode }) {
   const [series, setSeries] = useState(0);
   const [episode, setEpisode] = useState(0);
-  const show = shows[series],
-    active = show.episodes[episode];
+  const show = shows[series];
   return (
     <>
       <div className="ed-filters" role="group" aria-label="Podcast series">
@@ -121,6 +121,27 @@ export function Podcasts() {
           </button>
         ))}
       </div>
+      {show.episodes ? (
+        <PodcastPlayer show={show} episode={episode} setEpisode={setEpisode} />
+      ) : (
+        codedOut
+      )}
+    </>
+  );
+}
+
+function PodcastPlayer({
+  show,
+  episode,
+  setEpisode,
+}: {
+  show: { title: string; cover: string; episodes: Episode[] };
+  episode: number;
+  setEpisode: (index: number) => void;
+}) {
+  const active = show.episodes[episode];
+  return (
+    <>
       <div className="player">
         <Image
           src={"/images/podcasts/" + show.cover}

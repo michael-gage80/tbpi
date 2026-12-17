@@ -1,6 +1,7 @@
 .mission,
 .figures,
 .research,
+.podcast,
 .programmes,
 .partners,
 .newsletter {
@@ -11,6 +12,7 @@
 }
 .mission,
 .publications,
+.podcast,
 .figures,
 .partners ul,
 .programmes,
@@ -40,6 +42,7 @@
   text-wrap: balance;
 }
 .mission p,
+.podcast p,
 .programmes p,
 .newsletter p,
 .publications p {
@@ -82,6 +85,7 @@
 }
 .heading,
 .heading a,
+.podcastLinks a,
 .publications a {
   display: flex;
   align-items: center;
@@ -93,6 +97,7 @@
   margin-bottom: clamp(24px, 3vw, 52px);
 }
 .heading a,
+.podcastLinks a,
 .publications a {
   gap: 10px;
   font-size: 0.94rem;
@@ -104,16 +109,19 @@
   text-underline-offset: 6px;
   text-decoration-thickness: 2px;
 }
-.research a svg {
+.research a svg,
+.podcast a svg {
   width: 18px;
   height: 18px;
 }
 .research a,
+.podcast a,
 .programmes a {
   touch-action: manipulation;
   transition: color 180ms ease-out;
 }
 .research a:focus-visible,
+.podcast a:focus-visible,
 .programmes a:focus-visible {
   outline: 3px solid var(--brand-orange-dark);
   outline-offset: 4px;
@@ -137,6 +145,8 @@
 .publications .meta {
   margin: 24px 0 12px;
   color: #45413d;
+}
+.meta {
   text-transform: uppercase;
   letter-spacing: 0.09em;
   font-size: 0.75rem;
@@ -160,6 +170,47 @@
 }
 .print g {
   transform-origin: center;
+}
+.podcast {
+  grid-template-columns: minmax(0, 32%) 1fr;
+  align-items: center;
+  gap: clamp(32px, 6vw, 104px);
+  background: var(--brand-black);
+  color: var(--brand-surface);
+}
+.podcast img {
+  width: 100%;
+  outline: 1px solid #ffffff38;
+}
+.podcast .meta {
+  font-family: var(--font-inter);
+}
+.podcast h3 {
+  margin-top: 20px;
+  font-size: clamp(3rem, 5vw, 6rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.podcast p {
+  font-size: clamp(1rem, 1.3vw, 1.375rem);
+  color: #d1cecb;
+}
+.podcastLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 32px;
+  margin-top: 20px;
+}
+.podcastLinks a:hover {
+  color: var(--brand-orange);
+}
+@media (max-width: 700px) {
+  .podcast {
+    grid-template-columns: 1fr;
+  }
+  .podcast img {
+    width: min(60vw, 260px);
+  }
 }
 .programmes,
 .newsletter {
