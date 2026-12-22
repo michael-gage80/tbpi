@@ -1,0 +1,729 @@
+.hub {
+  --muted: #67635e;
+  --rule: 1px solid var(--border);
+  --ink: var(--brand-black);
+  --accent: var(--brand-orange);
+  color: var(--ink);
+  font:
+    15px/1.45 var(--font-inter),
+    sans-serif;
+  background: white;
+  min-height: 100vh;
+}
+.hub .bound {
+  width: min(88%, 1300px);
+  margin: auto;
+}
+.hub :is(h1, h2) {
+  font-family: var(--font-dm-serif), Georgia, serif;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.hub h1 {
+  font-size: clamp(44px, 4.65vw, 76px);
+  letter-spacing: -0.043em;
+}
+.hub em {
+  color: var(--accent);
+  font-style: normal;
+}
+.hub h2 {
+  font-size: clamp(28px, 2.3vw, 37px);
+}
+.hub button,
+.hub a,
+.hub .task {
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    color 0.17s,
+    background-color 0.17s;
+}
+.hub button:hover,
+.hub a:hover {
+  color: #af390d;
+}
+.hub :focus-visible,
+.hub .task:focus-within {
+  outline: 3px solid var(--brand-orange-dark);
+  outline-offset: 3px;
+}
+.hub svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75;
+  flex: none;
+}
+.hub-row,
+.hub .tools,
+.hub .profile,
+.hub nav,
+.hub .more,
+.hub small,
+.hub .due,
+.hub .meeting,
+.hub .primary,
+.hub .eyebrow,
+.hub .task,
+.hub .resource,
+.hub .notice,
+.hub .tabs {
+  display: flex;
+  align-items: center;
+}
+.hub-row {
+  justify-content: space-between;
+  gap: 12px;
+}
+.hub .mast {
+  border-bottom: var(--rule);
+  background: #fff;
+}
+.hub .mast .bound {
+  height: 84px;
+}
+.hub .logo {
+  background: url(/images/logo/logo.png) center/contain no-repeat;
+  width: 174px;
+  height: 64px;
+  margin-left: -6px;
+}
+.hub nav {
+  gap: clamp(24px, 2.8vw, 47px);
+  height: 100%;
+}
+.hub nav button {
+  position: relative;
+  font-size: 14px;
+  font-weight: 550;
+  height: 100%;
+}
+.hub nav button[aria-current] {
+  font-weight: 700;
+}
+.hub .mast nav button[aria-current]:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--accent);
+}
+.hub .tools {
+  gap: 8px;
+}
+.hub .icon,
+.hub .box {
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.hub .icon {
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+}
+.hub .icon:hover {
+  background: var(--brand-surface);
+}
+.hub .icon svg {
+  width: 22px;
+  height: 22px;
+}
+.hub .icon i {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  background: var(--accent);
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid white;
+  border-radius: 50%;
+}
+.hub .profile {
+  gap: 9px;
+  margin-left: 9px;
+}
+.hub .avatar {
+  background: url(/images/team/mikegage.jpeg) center 36% / cover;
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+}
+.hub .profile svg {
+  width: 15px;
+}
+.hub .menu {
+  display: none;
+}
+.hub .welcome {
+  background: var(--brand-surface) url(/images/home/grain.svg);
+  border-bottom: var(--rule);
+  overflow: hidden;
+}
+.hub .welcome .bound {
+  position: relative;
+}
+.hub .hero-copy {
+  position: relative;
+  z-index: 1;
+  padding: clamp(40px, 3.45vw, 60px) 0;
+}
+.hub .eyebrow {
+  gap: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.145em;
+  font-size: 11px;
+  font-weight: 700;
+}
+.hub .eyebrow:before {
+  content: "";
+  background: var(--accent);
+  width: 30px;
+  height: 2px;
+}
+.hub .welcome h1,
+.hub .sub h1 {
+  margin-top: 15px;
+}
+.hub .welcome p {
+  margin: 13px 0 26px;
+  color: #47443f;
+  font-size: clamp(15px, 1.14vw, 18px);
+  letter-spacing: -0.01em;
+}
+.hub .welcome b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.hub .primary {
+  width: max-content;
+  background: var(--ink);
+  color: white;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 550;
+  padding: 13px 21px;
+  border-radius: 32px;
+}
+.hub .primary:hover {
+  background: #af390d;
+  color: #fff;
+}
+.hub .primary svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2;
+}
+.hub .collage {
+  position: absolute;
+  right: 0;
+  bottom: -2%;
+  width: 40%;
+  height: 99%;
+  background: url(/images/editorial/about.webp) center bottom/contain no-repeat;
+}
+.hub .columns {
+  display: grid;
+  grid-template-columns: 1.23fr 1fr;
+  gap: 48px 6%;
+  padding: 42px 0 65px;
+}
+.hub .columns section {
+  min-width: 0;
+}
+.hub .section-head {
+  padding-bottom: 17px;
+  border-bottom: 1.5px solid #161410;
+}
+.hub .more {
+  gap: 9px;
+  font-weight: 550;
+  font-size: 13px;
+  min-height: 32px;
+}
+.hub .more svg {
+  color: var(--accent);
+  width: 17px;
+  stroke-width: 2.2;
+}
+.hub .task,
+.hub .meeting,
+.hub .notice,
+.hub .resource,
+.hub .result,
+.hub .empty {
+  border-bottom: var(--rule);
+  width: 100%;
+  text-align: left;
+}
+.hub :is(.task, .meeting, .resource, .notice, .result):hover {
+  background: #faf8f5;
+  color: var(--ink);
+}
+.hub .task {
+  position: relative;
+  min-height: 75px;
+  padding: 13px 0;
+  gap: 16px;
+}
+.hub .box {
+  width: 19px;
+  height: 19px;
+  border: 1.4px solid #aba8a2;
+  border-radius: 5px;
+  flex: none;
+  margin-left: 1px;
+}
+.hub .task input {
+  opacity: 0;
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+  z-index: 1;
+}
+.hub .box svg {
+  visibility: hidden;
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.7;
+}
+.hub .task:hover .box {
+  border-color: var(--accent);
+}
+.hub .complete .box {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.hub .complete svg {
+  visibility: visible;
+  color: white;
+}
+.hub .complete .task-name strong {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.hub strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  overflow-wrap: anywhere;
+}
+.hub small {
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.hub .due {
+  margin-left: auto;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.hub .now {
+  color: #bc4010;
+}
+.hub .complete .due,
+.hub .complete .due svg {
+  color: var(--muted);
+}
+.hub small svg,
+.hub .due svg {
+  height: 15px;
+  width: 15px;
+}
+.hub .meeting {
+  min-height: 100px;
+  gap: 22px;
+  padding: 18px 0;
+}
+.hub .hours {
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+.hub .hours small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+.hub .event {
+  padding: 1px 0 1px 20px;
+  border-left: 3px solid var(--accent);
+}
+.hub .meeting:nth-of-type(2) .event {
+  border-color: #70918a;
+}
+.hub .meeting:nth-of-type(3) .event {
+  border-color: #a38ab6;
+}
+.hub .meeting > svg,
+.hub .notice > svg,
+.hub .resource svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+  width: 17px;
+}
+.hub .notice {
+  gap: 17px;
+  padding: 17px 0;
+}
+.hub .notice span:first-child {
+  width: 100px;
+  height: 70px;
+  flex: none;
+  border-radius: 5px;
+  background: var(--brand-surface) center/contain no-repeat;
+}
+.hub .notice small {
+  margin: 0 0 6px;
+}
+.hub .person span:first-child {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background-size: cover;
+}
+.hub .person small {
+  margin: 5px 0 0;
+}
+.hub .resource {
+  gap: 14px;
+  min-height: 70px;
+  padding: 12px 0;
+  font-weight: 550;
+}
+.hub .resource svg:first-child {
+  color: #bb420f;
+}
+.hub footer.bound {
+  border-top: var(--rule);
+  padding: 23px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.hub .sub {
+  padding: 55px 0 100px;
+  max-width: 920px;
+  min-height: 80vh;
+}
+.hub .sub > .hub-row {
+  padding-bottom: 28px;
+  border-bottom: 1px solid;
+}
+.hub .sub h2 {
+  margin-top: 36px;
+}
+.hub .tabs {
+  padding: 24px 0;
+  gap: 8px;
+  border-bottom: var(--rule);
+}
+.hub .tabs button {
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: var(--brand-surface);
+  font-size: 14px;
+}
+.hub .tabs button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.hub .week button {
+  flex: 1;
+  padding: 10px 0;
+}
+.hub .week strong {
+  font-size: 22px;
+}
+.hub .empty {
+  padding: 24px 0;
+  color: var(--muted);
+}
+.hub-modal {
+  position: fixed;
+  margin: auto;
+  border: none;
+  color: var(--ink);
+  border-radius: 12px;
+  width: min(510px, 92%);
+  max-height: 80dvh;
+  background: white;
+  overscroll-behavior: contain;
+}
+.hub-modal::backdrop {
+  background: #15100c66;
+  backdrop-filter: blur(3px);
+}
+.hub-modal > div {
+  padding: 30px;
+}
+.hub-modal .hub-row {
+  padding-bottom: 16px;
+  border-bottom: var(--rule);
+  margin-bottom: 18px;
+}
+.hub-modal h2 {
+  font-size: 30px;
+  overflow-wrap: anywhere;
+}
+.hub-modal .icon {
+  flex: none;
+}
+.hub-modal p {
+  white-space: pre-line;
+  margin-top: 16px;
+  line-height: 1.65;
+}
+.hub-modal form label {
+  display: block;
+  font-weight: 550;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+.hub-modal input,
+.hub-modal select {
+  display: block;
+  width: 100%;
+  font:
+    400 16px var(--font-inter),
+    sans-serif;
+  padding: 12px;
+  border: 1px solid #aba8a2;
+  border-radius: 6px;
+  margin-top: 8px;
+  background: #fff;
+}
+.hub-modal .primary {
+  margin-top: 22px;
+}
+.hub-modal .result {
+  font-weight: 550;
+  overflow-wrap: anywhere;
+  padding: 14px 0;
+}
+.hub-modal .result small {
+  font-weight: 400;
+}
+.hub-modal nav {
+  display: grid;
+  gap: 0;
+}
+.hub-modal nav button {
+  text-align: left;
+  padding: 14px 0;
+  border-bottom: var(--rule);
+}
+@media (max-width: 1050px) {
+  .hub .bound {
+    width: 91%;
+  }
+  .hub .columns {
+    gap: 36px 4%;
+    grid-template-columns: 1.18fr 1fr;
+  }
+  .hub .task,
+  .hub .meeting {
+    gap: 12px;
+  }
+  .hub .event {
+    padding-left: 12px;
+  }
+  .hub .logo {
+    width: 150px;
+  }
+  .hub nav {
+    gap: 19px;
+  }
+  .hub .tools {
+    gap: 2px;
+  }
+}
+@media (max-width: 900px) {
+  .hub .mast nav {
+    display: none;
+  }
+  .hub .menu {
+    display: grid;
+  }
+  .hub .profile {
+    margin: 0 6px;
+  }
+  .hub .profile svg {
+    display: none;
+  }
+  .hub .columns {
+    grid-template-columns: 1fr;
+  }
+  .hub .hero-copy {
+    padding: 35px 0;
+  }
+  .hub h1 {
+    font-size: clamp(33px, 5.15vw, 45px);
+  }
+  .hub .meeting {
+    min-height: 84px;
+    gap: 20px;
+  }
+  .hub .event {
+    padding-left: 18px;
+  }
+}
+@media (max-width: 680px) {
+  .hub .mast .bound {
+    height: 68px;
+  }
+  .hub .logo {
+    width: 132px;
+    height: 50px;
+  }
+  .hub .bound {
+    width: 89%;
+  }
+  .hub .icon {
+    width: 35px;
+  }
+  .hub .icon svg {
+    width: 20px;
+  }
+  .hub .avatar {
+    width: 31px;
+    height: 31px;
+  }
+  .hub .hero-copy {
+    padding: 28px 0 32px;
+  }
+  .hub .hero-copy h1 {
+    font-size: clamp(36px, 8.7vw, 50px);
+    max-width: 75%;
+    margin: 16px 0;
+  }
+  .hub .hero-copy em {
+    display: block;
+  }
+  .hub .welcome p {
+    font-size: 14px;
+    max-width: 51%;
+    margin: 0 0 21px;
+  }
+  .hub .collage {
+    width: 55%;
+    bottom: 4%;
+    right: -9%;
+  }
+  .hub .columns {
+    padding: 29px 0 42px;
+    gap: 35px;
+  }
+  .hub .eyebrow {
+    font-size: 10px;
+  }
+  .hub .primary {
+    padding: 11px 16px;
+    font-size: 13px;
+    gap: 7px;
+  }
+  .hub .section-head {
+    padding-bottom: 12px;
+  }
+  .hub h2 {
+    font-size: 26px;
+  }
+  .hub .more {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .hub .task {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    padding: 16px 0;
+  }
+  .hub .box {
+    grid-row: 1 / 3;
+    align-self: start;
+    margin-top: 1px;
+  }
+  .hub .task input {
+    top: 15px;
+  }
+  .hub .task-name {
+    display: contents;
+  }
+  .hub .task-name strong {
+    grid-column: 2;
+  }
+  .hub .task-name small {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+  }
+  .hub .due {
+    grid-row: 2;
+    grid-column: 2;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .hub small {
+    font-size: 12px;
+  }
+  .hub strong {
+    font-size: 14px;
+  }
+  .hub .notice span:first-child {
+    width: 74px;
+    height: 58px;
+  }
+  .hub .person span:first-child {
+    width: 52px;
+    height: 52px;
+  }
+  .hub .meeting {
+    gap: 14px;
+  }
+  .hub .event {
+    padding-left: 13px;
+  }
+  .hub .tabs {
+    gap: 4px;
+  }
+  .hub .week button {
+    font-size: 12px;
+  }
+  .hub .week strong {
+    font-size: 17px;
+  }
+  .hub-modal > div {
+    padding: 21px;
+  }
+  .hub footer.bound {
+    font-size: 11px;
+  }
+}
+@media (max-width: 385px) {
+  .hub .logo {
+    width: 111px;
+  }
+  .hub .tools {
+    gap: 0;
+  }
+  .hub .profile {
+    margin: 0 4px;
+  }
+  .hub .hero-copy h1 {
+    max-width: 100%;
+  }
+  .hub .collage {
+    width: 52%;
+    bottom: 6%;
+  }
+  .hub .tabs:not(.week) button {
+    padding: 10px;
+  }
+}

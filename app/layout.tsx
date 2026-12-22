@@ -1,3 +1,4 @@
+import PublicOnly from "@/components/layout/PublicOnly";
 import type { Metadata } from "next";
 import { DM_Serif_Display, Inter } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
@@ -63,12 +64,16 @@ export default function RootLayout({
       className={`${dmSerifDisplay.variable} ${inter.variable}`}
     >
       <body className="antialiased min-h-screen flex flex-col">
-        <Navbar />
+        <PublicOnly>
+          <Navbar />
+        </PublicOnly>
         <main id="main" tabIndex={-1} className="flex-1">
           {children}
         </main>
-        <Footer />
-        <CookieBanner />
+        <PublicOnly>
+          <Footer />
+          <CookieBanner />
+        </PublicOnly>
       </body>
     </html>
   );
