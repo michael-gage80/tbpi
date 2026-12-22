@@ -129,11 +129,35 @@ html {
   background: var(--brand-orange);
   color: black;
 }
+.mast-staff {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 45px;
+  padding: 0 16px;
+  border: 1px solid currentColor;
+  border-radius: 50px;
+  white-space: nowrap;
+}
+.mast-staff:hover {
+  color: #ab3910;
+}
+@media (1080px < width <= 1220px) {
+  .masthead nav {
+    gap: 9px;
+  }
+  .mast-group button {
+    width: 22px;
+  }
+}
 .mast-toggle,
 .mast-contact {
   display: none;
 }
 @media (max-width: 1080px) {
+  .mast-staff {
+    margin-top: 12px;
+  }
   .mast-toggle {
     display: grid;
     align-items: center;

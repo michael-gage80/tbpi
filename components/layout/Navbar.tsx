@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Menu, UserRound, X } from "lucide-react";
 import { areas } from "@/lib/areas";
 import "./navbar.css";
 
@@ -179,6 +179,10 @@ export function Navbar() {
         })}
         <Link className="mast-contact" href="/contact" onClick={close}>
           Contact
+        </Link>
+        <Link className="mast-staff" href="/staff/design" onClick={close}>
+          <UserRound aria-hidden="true" size={17} />
+          Staff area
         </Link>
       </nav>
       <Link href="/work-with-us" className="mast-action" onClick={close}>
