@@ -6,36 +6,39 @@ import {
   ArrowUpRight,
   Bell,
   BookOpen,
-  CalendarDays,
-  Check,
+  ArrowLeft,
+  Pencil,
   ChevronDown,
   ChevronRight,
   Download,
   FileText,
-  MapPin,
   Menu,
   Palette,
   Plus,
   Search,
-  Video,
   X,
 } from "lucide-react";
+import { news, people, resources, example } from "./sample";
 import {
-  days,
-  meetings,
-  news,
-  people,
-  projects,
-  resources,
-  tasks,
-  today,
-  week,
+  byDue,
+  display,
+  progress,
+  remove,
+  save,
+  shift,
+  type Project,
   type Task,
-} from "./sample";
+  type Meeting,
+  type Item,
+} from "./workspace";
+import { useWorkspace } from "./useWorkspace";
+import { draft, Editor } from "./Editor";
+import { Agenda, TaskList, ProjectCards, WeekPicker } from "./WorkViews";
 
 const pages = [
   "Overview",
   "My work",
+  "Projects",
   "Calendar",
   "Directory",
   "Resources",
@@ -48,23 +51,24 @@ type Detail = {
   body: string;
   download?: boolean;
 };
-type Panel = "New task" | "Search" | "Notifications" | "Menu" | Detail | null;
+type EditorPanel = { view: "editor"; row: Item };
+type MeetingPanel = { view: "meeting"; row: Meeting };
+type Panel =
+  | "Search"
+  | "Notifications"
+  | "Menu"
+  | "Reset preview"
+  | EditorPanel
+  | MeetingPanel
+  | Detail
+  | null;
 const resourceIcons = [BookOpen, Palette, FileText, FileText];
-const dateLabel = (day: number) =>
-  day === today ? "Today" : day === today + 1 ? "Tomorrow" : days[day];
-const meetingDetail = (m: (typeof meetings)[number]) => ({
-  ...m,
-  label:
-    days[m.day] +
-    " " +
-    week[m.day].date +
-    " April · " +
-    m.start +
-    "–" +
-    m.end +
-    " · " +
-    m.place,
-});
+function panelTitle(panel: NonNullable<Panel>) {
+  if (typeof panel === "string") return panel;
+  if (!("view" in panel)) return panel.title;
+  if (panel.view === "meeting") return panel.row.title;
+  return (panel.row.id ? "Edit " : "New ") + panel.row.kind;
+}
 
 function Modal({
   title,
@@ -107,14 +111,30 @@ function Modal({
 export default function StaffHub() {
   const [page, setPage] = useState<Page>("Overview");
   const [panel, setPanel] = useState<Panel>(null);
-  const [items, setItems] = useState(tasks);
-  const [day, setDay] = useState(today);
+  const { data, today, update, warning } = useWorkspace();
+  const [selectedDate, setDay] = useState("");
+  const day = selectedDate || today;
+  const [projectId, setProjectId] = useState("");
+  const [scope, setScope] = useState("Mine");
+  const [taskProject, setTaskProject] = useState("");
+  const [stage, setStage] = useState("All");
+  const [message, setMessage] = useState("");
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(""), 3500);
+    return () => clearTimeout(timer);
+  }, [message]);
   const [query, setQuery] = useState("");
   const [unread, setUnread] = useState(true);
   const [filter, setFilter] = useState("All");
   const go = (name: Page) => {
     setPanel(null);
     setPage(name);
+    setProjectId("");
+    setStage("All");
+    setScope("Mine");
+    setTaskProject("");
+    setDay("");
     setFilter("All");
     window.scrollTo({ top: 0, behavior: "instant" });
   };
@@ -136,26 +156,142 @@ export default function StaffHub() {
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
   }, []);
-  const due = items.filter((t) => !t.done && t.day === today).length;
+
+  if (!data)
+    return (
+      <div className="hub">
+        <p className="bound empty">Loading Staff Hub…</p>
+      </div>
+    );
+  const { tasks, meetings, projects } = data;
+  const mine = tasks.filter((t) => t.owner === people[0].title);
+  const due = mine.filter((t) => !t.done && t.date === today).length;
   const overview = page === "Overview";
-  const schedule = meetings.filter((m) => m.day === (overview ? today : day));
-  const results: Detail[] = [
-    ...items.map((t) => ({
-      ...t,
-      label: "My work · " + t.project,
-      body: t.done ? "Completed" : "Due " + days[t.day],
+  const schedule = meetings.filter((m) => m.date === (overview ? today : day));
+  const project = projects.find((p) => p.id === projectId);
+  const projectTasks = tasks.filter((t) => t.project === projectId);
+  const projectMeetings = meetings.filter((m) => m.project === projectId);
+  const current = progress(projectTasks);
+  const active = projects.filter((p) => p.stage === "Active");
+  const filtered = projects.filter((p) => stage === "All" || p.stage === stage);
+  const newItem = (kind: Item["kind"], meeting?: Meeting) =>
+    edit(
+      draft(
+        kind,
+        kind === "project"
+          ? shift(today, 14)
+          : meeting
+            ? meeting.date > today
+              ? meeting.date
+              : today
+            : page === "Calendar"
+              ? day
+              : today,
+        meeting?.project ?? (projectId || taskProject),
+        meeting?.id,
+      ),
+    );
+  function openProject(p: Project) {
+    go("Projects");
+    setProjectId(p.id);
+  }
+  function edit(row: Item) {
+    setPanel({ view: "editor", row });
+  }
+  function openMeeting(row: Meeting) {
+    setPanel({ view: "meeting", row });
+  }
+  function showItem(row: Item) {
+    if (row.kind === "project") openProject(row);
+    else if (row.kind === "meeting") openMeeting(row);
+    else edit(row);
+  }
+  function storeItem(row: Item) {
+    update(save(data!, row));
+    setPanel(null);
+    if (row.kind === "project") openProject(row);
+    if (row.kind === "meeting") {
+      if (page === "Calendar") setDay(row.date);
+      openMeeting(row);
+    }
+    if (row.kind === "task") {
+      if (page === "My work") {
+        setFilter("All");
+        setTaskProject("");
+        if (row.owner !== people[0].title) setScope("Team");
+      }
+      if (page === "Calendar") setDay(row.date);
+      const parent = meetings.find(
+        (m) => m.id === row.meeting && m.project === row.project,
+      );
+      if (parent) openMeeting(parent);
+    }
+    setMessage("Saved “" + row.title + "”");
+  }
+  function deleteItem(row: Item) {
+    update(remove(data!, row));
+    setPanel(null);
+    if (row.kind === "project") go("Projects");
+    setMessage("Deleted “" + row.title + "”");
+  }
+  const results: (Detail & { item?: Item })[] = [
+    ...projects.map((item) => ({
+      item,
+      title: item.title,
+      label: "Project · " + item.owner,
+      body: item.notes,
     })),
-    ...meetings.map(meetingDetail),
+    ...tasks.map((item) => ({
+      item,
+      title: item.title,
+      label: "Task · " + item.owner,
+      body: item.notes,
+    })),
+    ...meetings.map((item) => ({
+      item,
+      title: item.title,
+      label: "Meeting · " + display(item.date) + " · " + item.start,
+      body: item.agenda,
+    })),
     ...people,
     ...news,
     ...resources.map((r) => ({ ...r, download: true })),
   ].filter((r) =>
-    (r.title + " " + r.label)
+    (r.title + " " + r.label + " " + r.body)
       .toLowerCase()
       .includes(query.trim().toLowerCase()),
   );
-
-  const nav = pages.slice(0, 5).map((name) => (
+  const taskList = (rows: Task[]) => (
+    <TaskList
+      data={data}
+      tasks={rows}
+      today={today}
+      edit={edit}
+      toggle={(t) => update(save(data, { ...t, done: !t.done }))}
+    />
+  );
+  const newTask = (
+    <button className="primary" onClick={() => newItem("task")}>
+      <Plus />
+      New task
+    </button>
+  );
+  const newMeeting = (
+    <button className="primary" onClick={() => newItem("meeting")}>
+      <Plus />
+      New meeting
+    </button>
+  );
+  const agenda = <Agenda meetings={schedule} open={openMeeting} />;
+  const meeting =
+    panel &&
+    typeof panel === "object" &&
+    "view" in panel &&
+    panel.view === "meeting"
+      ? panel.row
+      : null;
+  const meetingProject = projects.find((p) => p.id === meeting?.project);
+  const nav = pages.slice(0, 6).map((name) => (
     <button
       key={name}
       aria-current={page === name ? "page" : undefined}
@@ -179,87 +315,6 @@ export default function StaffHub() {
       </div>
     );
   }
-  function taskList(list: Task[]) {
-    return list.length ? (
-      list.map((task) => {
-        const index = items.indexOf(task);
-        return (
-          <label
-            key={index}
-            className={"task" + (task.done ? " complete" : "")}
-          >
-            <input
-              type="checkbox"
-              checked={task.done}
-              onChange={() =>
-                setItems(
-                  items.map((t) => (t === task ? { ...t, done: !t.done } : t)),
-                )
-              }
-            />
-            <span className="box">
-              <Check />
-            </span>
-            <span className="task-name">
-              <strong>{task.title}</strong>
-              <small>{task.project}</small>
-            </span>
-            <span className={task.day === today ? "due now" : "due"}>
-              <CalendarDays />
-              {dateLabel(task.day)}
-            </span>
-          </label>
-        );
-      })
-    ) : (
-      <p className="empty">No tasks in this view.</p>
-    );
-  }
-  function addTask(data: FormData) {
-    const title = String(data.get("title")).trim();
-    if (!title) return;
-    setItems([
-      {
-        title,
-        day: Number(data.get("day")),
-        project: String(data.get("project")),
-        done: false,
-      },
-      ...items,
-    ]);
-    setFilter("All");
-    setPanel(null);
-  }
-  const newTask = (
-    <button className="primary" onClick={() => setPanel("New task")}>
-      <Plus />
-      New task
-    </button>
-  );
-  const agenda = schedule.length ? (
-    schedule.map((m) => (
-      <button
-        key={m.title}
-        className="meeting"
-        onClick={() => setPanel(meetingDetail(m))}
-      >
-        <span className="hours">
-          {m.start}
-          <small>{m.end}</small>
-        </span>
-        <span className="event">
-          <strong>{m.title}</strong>
-          <small>
-            {m.place === "Microsoft Teams" ? <Video /> : <MapPin />}
-            {m.place}
-          </small>
-        </span>
-        <ChevronRight />
-      </button>
-    ))
-  ) : (
-    <p className="empty">No meetings scheduled for {days[day]}.</p>
-  );
   const links = resources.slice(0, overview ? 3 : undefined).map((r, i) => {
     const Icon = resourceIcons[i];
     return (
@@ -333,21 +388,38 @@ export default function StaffHub() {
         </div>
       </header>
 
+      {warning && (
+        <p className="bound" role="alert">
+          {warning}
+        </p>
+      )}
+      {message && !panel && (
+        <div className="flash" role="status">
+          {message}
+        </div>
+      )}
       {overview ? (
         <>
           <section className="welcome">
             <div className="bound">
               <div className="hero-copy">
-                <div className="eyebrow">Tuesday, 14 April 2026</div>
+                <div className="eyebrow">
+                  {display(today, { dateStyle: "full" })}
+                </div>
                 <h1>
-                  Good morning, <em>Michael.</em>
+                  Welcome back, <em>Michael.</em>
                 </h1>
                 <p aria-live="polite">
                   You have{" "}
                   <b>
                     {due} {due === 1 ? "task" : "tasks"} due
                   </b>{" "}
-                  and <b>{schedule.length} meetings</b> today.
+                  and{" "}
+                  <b>
+                    {schedule.length}{" "}
+                    {schedule.length === 1 ? "meeting" : "meetings"}
+                  </b>{" "}
+                  today.
                 </p>
                 {newTask}
               </div>
@@ -357,12 +429,27 @@ export default function StaffHub() {
           <div className="bound columns">
             <section>
               {sectionHead("My tasks", "View all", "My work")}
-              {taskList(items.slice(0, 4))}
+              {taskList(
+                mine
+                  .filter((t) => !t.done)
+                  .sort(byDue)
+                  .slice(0, 4),
+              )}
             </section>
             <section>
               {sectionHead("Today’s schedule", "Calendar", "Calendar")}
               {agenda}
             </section>
+            {active.length > 0 && (
+              <section className="span-all">
+                {sectionHead("Active projects", "View all", "Projects")}
+                <ProjectCards
+                  data={data}
+                  projects={active.slice(0, 3)}
+                  open={openProject}
+                />
+              </section>
+            )}
             <section>
               {sectionHead("Noticeboard", "View all", "Noticeboard")}
               {updates}
@@ -374,19 +461,113 @@ export default function StaffHub() {
           </div>
         </>
       ) : (
-        <div className="bound sub">
-          <div className="eyebrow">TBPI staff hub</div>
-          <div className="hub-row">
+        <div
+          className={"bound sub" + (page === "Projects" ? " project-page" : "")}
+        >
+          {project ? (
+            <button className="more" onClick={() => go("Projects")}>
+              <ArrowLeft /> All projects
+            </button>
+          ) : (
+            <div className="eyebrow">TBPI staff hub</div>
+          )}
+          <div className="hub-row page-title">
             <h1>
-              {page}
+              {project?.title || page}
               <em>.</em>
             </h1>
             {page === "My work" && newTask}
+            {page === "Calendar" && newMeeting}
+            {page === "Projects" &&
+              (project ? (
+                <button className="secondary" onClick={() => edit(project)}>
+                  <Pencil />
+                  Edit project
+                </button>
+              ) : (
+                <button className="primary" onClick={() => newItem("project")}>
+                  <Plus />
+                  New project
+                </button>
+              ))}
           </div>
+          {page === "Projects" &&
+            (!project ? (
+              <>
+                <div className="tabs">
+                  {["All", "Active", "On hold", "Completed"].map((f) => (
+                    <button
+                      key={f}
+                      aria-pressed={stage === f}
+                      onClick={() => setStage(f)}
+                    >
+                      {f}
+                    </button>
+                  ))}
+                </div>
+                {filtered.length ? (
+                  <ProjectCards
+                    projects={filtered}
+                    data={data}
+                    open={openProject}
+                  />
+                ) : (
+                  <p className="empty">No projects in this view.</p>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="brief">
+                  <div>
+                    <div className="stage" data-state={project.stage}>
+                      {project.stage}
+                    </div>
+                    <p>{project.notes}</p>
+                    <small>
+                      Led by {project.owner} · Target{" "}
+                      {display(project.date, { dateStyle: "medium" })}
+                    </small>
+                  </div>
+                  <div>
+                    <span className="hub-row">
+                      <span>
+                        {current.done} of {current.total} tasks complete
+                      </span>
+                      <b>{current.percent}%</b>
+                    </span>
+                    <progress
+                      aria-label="Project completion"
+                      max="100"
+                      value={current.percent}
+                    />
+                  </div>
+                </div>
+                <div className="columns">
+                  <section>
+                    <div className="hub-row section-head">
+                      <h2>Tasks</h2>
+                      {newTask}
+                    </div>
+                    {taskList(projectTasks)}
+                  </section>
+                  <section>
+                    <div className="hub-row section-head">
+                      <h2>Meetings</h2>
+                      {newMeeting}
+                    </div>
+                    <Agenda
+                      meetings={projectMeetings}
+                      open={openMeeting}
+                      dates
+                    />
+                  </section>
+                </div>
+              </>
+            ))}
           {page === "My work" && (
             <>
-              <div className="tabs">
-                {["All", "Open", "Completed"].map((f) => (
+              <div className="tabs filters">
+                {["All", "Open", "Overdue", "Completed"].map((f) => (
                   <button
                     key={f}
                     aria-pressed={filter === f}
@@ -395,31 +576,58 @@ export default function StaffHub() {
                     {f}
                   </button>
                 ))}
+                <select
+                  aria-label="Task ownership"
+                  value={scope}
+                  onChange={(e) => setScope(e.target.value)}
+                >
+                  <option value="Mine">My tasks</option>
+                  <option value="Team">All staff</option>
+                </select>
+                <select
+                  aria-label="Filter by project"
+                  value={taskProject}
+                  onChange={(e) => setTaskProject(e.target.value)}
+                >
+                  <option value="">All projects</option>
+                  {projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.title}
+                    </option>
+                  ))}
+                </select>
               </div>
               {taskList(
-                items.filter(
+                (scope === "Mine" ? mine : tasks).filter(
                   (t) =>
-                    filter === "All" || t.done === (filter === "Completed"),
+                    (!taskProject || t.project === taskProject) &&
+                    (filter === "All" ||
+                      (filter === "Overdue"
+                        ? t.date < today && !t.done
+                        : t.done === (filter === "Completed"))),
                 ),
               )}
             </>
           )}
           {page === "Calendar" && (
             <>
-              <h2>13–19 April 2026</h2>
-              <div className="tabs week">
-                {week.map(({ date, name }, i) => (
-                  <button
-                    key={date}
-                    aria-pressed={i === day}
-                    onClick={() => setDay(i)}
-                  >
-                    {name.slice(0, 3)}
-                    <strong>{date}</strong>
-                  </button>
-                ))}
+              <WeekPicker data={data} day={day} setDay={setDay} today={today} />
+              <div className="cal-key">
+                <i /> Meetings <i className="task-dot" /> Open tasks
               </div>
+              <h2>
+                {display(day, {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                })}
+              </h2>
               {agenda}
+              <div className="hub-row section-head">
+                <h2>Tasks due</h2>
+                {newTask}
+              </div>
+              {taskList(tasks.filter((t) => t.date === day))}
             </>
           )}
           {page === "Directory" &&
@@ -447,15 +655,99 @@ export default function StaffHub() {
       )}
       <footer className="bound hub-row">
         <span>TBPI Staff Hub</span>
-        <span>Design preview · Sample data</span>
+        <span>Preview · This browser only</span>
+        <button onClick={() => setPanel("Reset preview")}>Reset preview</button>
       </footer>
       {panel && (
         <Modal
-          key={typeof panel === "string" ? panel : panel.title}
-          title={typeof panel === "string" ? panel : panel.title}
+          key={panelTitle(panel)}
+          title={panelTitle(panel)}
           close={() => setPanel(null)}
         >
-          {typeof panel === "object" && (
+          {panel === "Reset preview" && (
+            <>
+              <p>
+                Replace the projects, tasks and meetings saved in this browser
+                with fresh sample records?
+              </p>
+              <div className="actions">
+                <button className="secondary" onClick={() => setPanel(null)}>
+                  Cancel
+                </button>
+                <button
+                  className="primary danger"
+                  onClick={() => {
+                    update(example(today));
+                    go("Overview");
+                    setUnread(true);
+                  }}
+                >
+                  Restore sample data
+                </button>
+              </div>
+            </>
+          )}
+          {typeof panel === "object" &&
+            "view" in panel &&
+            panel.view === "editor" && (
+              <Editor
+                item={panel.row}
+                workspace={data}
+                onSave={storeItem}
+                onRemove={deleteItem}
+                openMeeting={openMeeting}
+              />
+            )}
+          {meeting && (
+            <>
+              <small>
+                {display(meeting.date, { dateStyle: "full" })} · {meeting.start}
+                –{meeting.end}
+              </small>
+              <p>
+                {meeting.place}{" "}
+                {meeting.attendees.length > 0 && (
+                  <small>{meeting.attendees.join(" · ")}</small>
+                )}
+              </p>
+              {meetingProject && (
+                <button
+                  className="more"
+                  onClick={() => openProject(meetingProject)}
+                >
+                  {meetingProject.title} <ArrowRight />
+                </button>
+              )}
+              {meeting.agenda && (
+                <p>
+                  <strong>Agenda</strong>
+                  {meeting.agenda}
+                </p>
+              )}
+              {meeting.notes && (
+                <p>
+                  <strong>Notes and decisions</strong>
+                  {meeting.notes}
+                </p>
+              )}
+              <div className="actions">
+                <button className="secondary" onClick={() => edit(meeting)}>
+                  <Pencil />
+                  Edit meeting
+                </button>
+                <button
+                  className="primary"
+                  onClick={() => newItem("task", meeting)}
+                >
+                  <Plus />
+                  Add action
+                </button>
+              </div>
+              <h3>Follow-up tasks</h3>
+              {taskList(tasks.filter((t) => t.meeting === meeting.id))}
+            </>
+          )}
+          {typeof panel === "object" && !("view" in panel) && (
             <>
               <small>{panel.label}</small>
               <p>{panel.body}</p>
@@ -504,7 +796,7 @@ export default function StaffHub() {
                 <button
                   className="result"
                   key={r.title + r.label + results.indexOf(r)}
-                  onClick={() => setPanel(r)}
+                  onClick={() => (r.item ? showItem(r.item) : setPanel(r))}
                 >
                   {r.title}
                   <small>{r.label}</small>
@@ -512,47 +804,6 @@ export default function StaffHub() {
               ))}
               {!results.length && <p>No matches. Try a different search.</p>}
             </>
-          )}
-          {panel === "New task" && (
-            <form action={addTask}>
-              <label>
-                Task name
-                <input
-                  name="title"
-                  autoFocus
-                  required
-                  maxLength={100}
-                  pattern=".*\S.*"
-                  placeholder="What needs doing?"
-                />
-              </label>
-              <label>
-                Project
-                <select name="project">
-                  {projects.map((p) => (
-                    <option key={p}>{p}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Due date
-                <select name="day" defaultValue={today}>
-                  {week.map(
-                    (d, i) =>
-                      i >= today && (
-                        <option key={i} value={i}>
-                          {d.name} {d.date} April
-                        </option>
-                      ),
-                  )}
-                </select>
-              </label>
-              <small>Preview only. Changes reset on refresh.</small>
-              <button className="primary">
-                Add task
-                <Plus />
-              </button>
-            </form>
           )}
         </Modal>
       )}
